@@ -198,10 +198,29 @@ df_clean |>
     `%<1F` = weighted.mean(pct_lt1F, N_ref),
     `%>=1F` = weighted.mean(pct_ge1F, N_ref),
     `%1S`  = weighted.mean(pct_1S, N_ref),
+    `min <1F` = min(pct_lt1F),
+    `max <1F` = max(pct_lt1F),
+    `min 1F` = min(pct_ge1F),
+    `max 1F` = max(pct_ge1F),
+    `min 1S` = min(pct_1S),
+    `max 1S` = max(pct_1S),
     .groups = "drop"
   ) |>
   mutate(across(where(is.numeric), ~ round(.x, 2))) |>
   kable(caption = "Leerling-gewogen percentages per conditie")
+
+
+df_clean |>
+  group_by(conditie) |>
+  summarise(
+    scholen = n_distinct(school_id),
+    `%<1F` = weighted.mean(pct_lt1F, N_ref),
+    `%>=1F` = weighted.mean(pct_ge1F, N_ref),
+    `%1S`  = weighted.mean(pct_1S, N_ref),
+    .groups = "drop"
+  ) |>
+  mutate(across(where(is.numeric), ~ round(.x, 2))) |>
+  kable(caption = "Per conditie en toetsjaar")
 
 df_clean |>
   group_by(conditie, jaar) |>
@@ -255,23 +274,16 @@ verdeling <- tellingen |>
   pivot_longer(c(`<1F`, `1F`, `1S`), names_to = "niveau", values_to = "n") |>
   mutate(
     niveau  = factor(niveau, levels = c("<1F", "1F", "1S")),
-    aandeel = n / Totaal,
-    # Wilson 95%-interval
-    midden  = (aandeel + z^2 / (2 * Totaal)) / (1 + z^2 / Totaal),
-    marge   = z * sqrt(aandeel * (1 - aandeel) / Totaal + z^2 / (4 * Totaal^2)) / (1 + z^2 / Totaal),
-    ci_laag = midden - marge,
-    ci_hoog = midden + marge
+    aandeel = n / Totaal
+   
   )
 
 dodge <- position_dodge(width = 0.8)
 
-ggplot(verdeling, aes(x = niveau, y = aandeel, fill = conditie)) +
+
+
+  ggplot(verdeling, aes(x = niveau, y = aandeel, fill = conditie)) +
   geom_col(position = dodge, width = 0.75) +
-  geom_errorbar(aes(ymin = ci_laag, ymax = ci_hoog),
-                position = dodge, width = 0.25, linewidth = 0.4) +
-  geom_text(aes(y = ci_hoog, label = scales::percent(aandeel, accuracy = 1)),
-            position = dodge, vjust = -0.5, size = 2.8) +
-  facet_wrap(~ jaar, nrow = 1) +
   scale_y_continuous(labels = scales::percent, expand = expansion(mult = c(0, 0.08))) +
   scale_fill_manual(values = c(RF = "#1F5FA8", Rest = "#A6C8E8")) +
   labs(x = "Referentieniveau", y = "Aandeel leerlingen", fill = "Conditie")

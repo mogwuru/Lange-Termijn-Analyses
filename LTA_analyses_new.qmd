@@ -736,7 +736,7 @@ De OR bij ≥1F (`r fmt(thr_tab$OR[1], 2)`) is duidelijk groter dan bij 1S (`r f
 
 ## 6.1 Gevoeligheid: zonder consistentiecontrole tegen DS_N
 
-In de oorspronkelijke versie toetste deze sectie of de geïmputeerde rijen de uitkomst bepaalden. Met de nieuwe data wordt er niets meer geïmputeerd. In plaats daarvan wordt hier nagegaan wat de consistentiecontrole (|som categorieën − `DS_N`| ≤ 2) doet: het model wordt opnieuw geschat op alle complete rijen, met dezelfde uitsluiting van 12WT, 14AI en 18WG.
+In de oorspronkelijke versie toetste deze sectie of de geïmputeerde rijen de uitkomst bepaalden. Met de nieuwe data wordt er niets meer geïmputeerd. In plaats daarvan wordt hier nagegaan wat de consistentiecontrole (\|som categorieën − `DS_N`\| ≤ 2) doet: het model wordt opnieuw geschat op alle complete rijen, met dezelfde uitsluiting van 12WT, 14AI en 18WG.
 
 ```{r}
 #| label: sens-consistentie
@@ -998,8 +998,8 @@ Met Blijvliet erbij daalt het verschil op ≥1F van `r fmt(gv("zonder 18WG (hoof
 #| label: ds-schaal
 
 df_clean |>
-  group_by(Toets, jaar) |>
-  summarise(scholen = n(), gemiddelde = mean(DS_score), sd_tussen_scholen = sd(DS_score),
+  group_by(Toets, jaar, conditie) |>
+  summarise(scholen = n(), gemiddelde = mean(DS_score),
             min = min(DS_score), max = max(DS_score), .groups = "drop") |>
   kable(digits = 1, caption = "Gemiddelde schoolscore per toets en jaar")
 
@@ -1613,9 +1613,9 @@ Voor het aandeel 1S over alle RF-scholen en voor het ordinale totaaleffect is er
 2.  Toets als verstorende factor. De uitkomst hangt af van de toets die een school afneemt (Volkskrant, 24 juni 2025; CvTE, Terugblik normering doorstroomtoetsen 2025). `r rf_per_patroon[["IEP"]]` van de `r n_rf` RF-scholen maken de IEP, die in de Rest-groep vanaf 2024 minder 1S oplevert dan Cito. De gestratificeerde permutatie houdt de toetssamenstelling gelijk, maar de vergelijkingen binnen toets rusten op `r rf_per_patroon[["IEP"]]` (IEP) en `r rf_per_patroon[["Cito"]]` (Cito) scholen. Daarnaast valt 2023 onder het oude eindtoetsregime.
 3.  Instabiliteit tussen jaren. Jaren van dezelfde school correleren slechts `r fmt(min(cor_jaren[, 3:4]), 2)`–`r fmt(max(cor_jaren[, 3:4]), 2)`; `r fmt(100 * tab_vc[["aandeel clustervariantie"]][2], 0)`% van de clustervariantie zit tussen jaren binnen scholen. Elk jaar gaat het om een ander cohort en mogelijk een andere leerkracht, en meerdere groepen 8 van één vestiging worden in de data samengevoegd. Een uitschieter in één jaar zegt daardoor weinig.
 4.  Selectie. Van de `r nrow(df_prep)` rijen blijven er `r nrow(df_clean)` over. Met de nieuwe data is er geen uitval meer door onderdrukking; rijen vallen alleen nog af door de consistentiecontrole tegen `DS_N` en de uitsluiting van 12WT, 14AI en 18WG. Zonder consistentiecontrole verandert het conditie-effect nauwelijks (6.1).
-7.  Toetsjaar 2026. Voor 2026 ontbreken de eindscores; de toets is doorgetrokken uit 2025 en het aantal leerlingen komt uit het DUO-totaal (sectie 10).
-5.  Gemiddelde toetsscore. Dit is een schoolgemiddelde; effecten zijn uitgedrukt in SD tussen scholen en het puntenverschil tussen 1F en 1S is ecologisch geschat.
-6.  Meervoudig toetsen. Er zijn meerdere uitkomsten en ontwerpen getoetst; één p-waarde net onder 0,05 moet in dat licht worden gezien.
+5.  Toetsjaar 2026. Voor 2026 ontbreken de eindscores; de toets is doorgetrokken uit 2025 en het aantal leerlingen komt uit het DUO-totaal (sectie 10).
+6.  Gemiddelde toetsscore. Dit is een schoolgemiddelde; effecten zijn uitgedrukt in SD tussen scholen en het puntenverschil tussen 1F en 1S is ecologisch geschat.
+7.  Meervoudig toetsen. Er zijn meerdere uitkomsten en ontwerpen getoetst; één p-waarde net onder 0,05 moet in dat licht worden gezien.
 
 ### Wijzigingen in deze versie (nieuwe DUO-data)
 
